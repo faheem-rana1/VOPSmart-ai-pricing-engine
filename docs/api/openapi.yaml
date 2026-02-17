@@ -1,0 +1,154 @@
+openapi: 3.0.3
+info:
+  title: VOPSmart AI Pricing API (Showcase)
+  version: 1.0.0
+  description: >
+    Portfolio-safe AI pricing API reference implementation.
+    Designed for Salesforce CPQ-style integrations and EA interviews.
+servers:
+  - url: http://localhost:8000
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /v1/pricing/predict:
+    post:
+      summary: Predict carrier pay and suggest customer rate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PredictRequest'
+      responses:
+        '200':
+          description: Prediction result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PredictResponse'
+  /v1/pricing/quote:
+    post:
+      summary: Create an auditable quote (showcase stub)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteCreateRequest'
+      responses:
+        '200':
+          description: Quote created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteCreateResponse'
+components:
+  schemas:
+    EquipmentType:
+      type: string
+      enum: [DRY_VAN, REEFER, FLATBED, POWER_ONLY]
+    PredictRequest:
+      type: object
+      required:
+        - origin_zip
+        - destination_zip
+        - miles
+        - equipment_type
+        - pickup_date
+        - fuel_price_usd_per_gallon
+      properties:
+        origin_zip:
+          type: string
+          example: "48167"
+        destination_zip:
+          type: string
+          example: "60601"
+        miles:
+          type: number
+          format: float
+          example: 282
+          minimum: 0.1
+        equipment_type:
+          $ref: '#/components/schemas/EquipmentType'
+        pickup_date:
+          type: string
+          format: date
+          example: "2026-02-17"
+        fuel_price_usd_per_gallon:
+          type: number
+          format: float
+          example: 3.55
+          minimum: 0.1
+        market_index:
+          type: number
+          format: float
+          example: 1.02
+          default: 1.0
+          minimum: 0.1
+          description: Composite market tightness index (>=1 tighter).
+        customer_target_margin_pct:
+          type: number
+          format: float
+          example: 0.18
+          default: 0.18
+          minimum: 0.0
+          maximum: 0.8
+    PredictResponse:
+      type: object
+      required:
+        - model_version
+        - predicted_carrier_pay_usd
+        - suggested_customer_rate_usd
+        - suggested_margin_pct
+      properties:
+        model_version:
+          type: string
+          example: baseline-v1
+        predicted_carrier_pay_usd:
+          type: number
+          format: float
+          example: 612.34
+        suggested_customer_rate_usd:
+          type: number
+          format: float
+          example: 746.75
+        suggested_margin_pct:
+          type: number
+          format: float
+          example: 0.18
+        explanation:
+          type: string
+          example: Baseline estimator uses miles, fuel, market index, and equipment multiplier.
+    QuoteCreateRequest:
+      allOf:
+        - $ref: '#/components/schemas/PredictRequest'
+        - type: object
+          properties:
+            requested_customer_rate_usd:
+              type: number
+              format: float
+              example: 950.0
+              minimum: 0.1
+    QuoteCreateResponse:
+      type: object
+      required:
+        - quote_id
+        - prediction
+      properties:
+        quote_id:
+          type: string
+          example: "2d0c7c4c-3f42-4fd0-9cfb-4e2c4a9db7f6"
+        prediction:
+          $ref: '#/components/schemas/PredictResponse'

@@ -1,0 +1,4 @@
+origin_zip,destination_zip,miles,equipment_type,pickup_date,fuel_price_usd_per_gallon,market_index,customer_target_margin_pct
+48167,60601,282,DRY_VAN,2026-02-17,3.55,1.02,0.18
+75001,30301,780,REEFER,2026-02-21,3.62,1.10,0.20
+10001,11201,12,POWER_ONLY,2026-02-18,3.50,0.98,0.15
